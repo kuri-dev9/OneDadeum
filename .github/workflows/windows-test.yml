@@ -1,0 +1,46 @@
+# 릴리즈에 올린 윈도우용 파일을 실제 윈도우에서 실행해 본다. (폰 연결은 확인하지 못한다)
+name: 윈도우 실행 확인
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "릴리즈 태그", required: true }
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download $env:TAG -R $env:GITHUB_REPOSITORY -p '*windows*.zip' -O w.zip
+          Expand-Archive w.zip t
+          $exe = (Get-ChildItem t -Recurse -Depth 1 -Filter *.exe)[0].FullName
+          Write-Host "실행: $exe"
+          $before = (Get-Process cmd,conhost,WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue).Id
+          Start-Process $exe
+          $info = "$env:LOCALAPPDATA\one-dadeum\running.json"
+          foreach ($i in 1..30) { if (Test-Path $info) { break }; Start-Sleep 1 }
+          Start-Sleep 1
+          $r = Get-Content $info | ConvertFrom-Json
+          $base = "http://127.0.0.1:$($r.port)"; $h = @{ 'X-Token' = $r.token }
+          $page = Invoke-WebRequest "$base/?t=$($r.token)"
+          if ($page.Content -notmatch "v$($env:TAG.TrimStart('v'))<") { throw '화면의 버전이 태그와 다르다' }
+          foreach ($i in 1..90) { $s = Invoke-RestMethod "$base/state" -Headers $h; if ($s.error -or -not $s.phase) { break }; Start-Sleep 1 }
+          $s | ConvertTo-Json -Depth 5
+          if ($s.phase -or $s.error) { throw 'adb 준비 실패' }
+          if (-not (Test-Path "$env:LOCALAPPDATA\one-dadeum\platform-tools\adb.exe")) { Write-Host '이미 설치된 adb를 사용함' }
+          $win = Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Id -notin $before -and $_.Name -in 'cmd','conhost','WindowsTerminal','OpenConsole','python','pythonw','adb' }
+          if ($win) { $win | Format-Table Name, MainWindowTitle; throw '콘솔 창이 떴다' }
+          Start-Process $exe; Start-Sleep 4
+          $n = @(Get-Process pythonw).Count
+          if ($n -ne 1) { throw "두 번 실행하니 프로세스가 $n 개" }
+          Invoke-WebRequest "$base/bye?t=$($r.token)" -Method Post | Out-Null
+          Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue | Stop-Process -Force
+          Invoke-WebRequest "$base/bye?t=$($r.token)" -Method Post | Out-Null
+          Start-Sleep 12
+          if (Get-Process pythonw -ErrorAction SilentlyContinue) { throw '창을 닫아도 종료되지 않는다' }
+          Write-Host '통과: 화면 표시, 콘솔 창 없음, 중복 실행 방지, 창 닫으면 종료'

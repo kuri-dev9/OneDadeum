@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온다듬</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%233e5bf5'/%3E%3Cpath d='M32 14v17M21 21a16 16 0 1 0 22 0' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f4f7;--panel:#fff;--line:#e4e7ec;--line-2:#d0d5dd;--text:#101828;--sub:#475467;--muted:#667085;
+  --accent:#3e5bf5;--accent-d:#2f47d6;--accent-w:#eef1ff;--accent-ww:#f6f7ff;--ok:#067647;--ok-b:#12b76a;--bad:#b42318;
+  --sh-sm:0 1px 2px rgba(16,24,40,.06);--sh-lg:0 24px 48px -12px rgba(16,24,40,.25);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:0 24px 32px;background:var(--bg);color:var(--text);word-break:keep-all;
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"Pretendard","Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased}
+header,main{max-width:980px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;height:64px}
+header svg{width:30px;height:30px}
+header b{font-size:17px}
+header .ver{color:var(--muted)}
+header .sp{flex:1}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line-2);border-radius:8px;background:#fff;padding:7px 14px}
+button:hover{border-color:var(--muted)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid #a9b7ff;outline-offset:2px}
+p{margin:0}
+.sub{color:var(--sub)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+
+/* 사용법 카드 */
+#guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:36px;align-items:center;margin-bottom:16px;
+  padding:32px 32px 28px 36px;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh-sm);
+  background:radial-gradient(120% 140% at 100% 0%,var(--accent-ww) 0%,#fff 58%)}
+#guide h1{margin:0 0 18px;font-size:26px;line-height:1.35;letter-spacing:-.6px}
+#guide h1 em{font-style:normal;color:var(--accent)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steps button{width:100%;display:grid;grid-template-columns:24px 1fr;gap:0 10px;align-items:center;text-align:left;border-color:transparent;background:none;padding:8px 10px}
+.steps button:hover{background:#fff}
+.steps i{width:24px;height:24px;display:grid;place-items:center;border-radius:7px;background:var(--accent-w);color:var(--accent);font-size:12px;font-weight:700;line-height:1;font-style:normal}
+.steps b{font-weight:600}
+.steps small{display:none;grid-column:2;font-size:13.5px;line-height:1.55;color:var(--sub);margin-top:2px}
+.steps button[aria-current=step]{background:#fff;border-color:#c7d0fd;box-shadow:var(--sh-sm)}
+.steps button[aria-current=step] i{background:var(--accent);color:#fff}
+.steps button[aria-current=step] small,#guide.text .steps small{display:block}
+#guide.text{grid-template-columns:1fr;gap:16px}
+#guide.text .show{display:none}
+.show{justify-self:end;width:100%;max-width:560px}
+#stage{position:relative;width:100%;height:360px;overflow:hidden;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-lg);
+  background:radial-gradient(circle,#e3e6ec 1px,transparent 1.2px) 0 0/14px 14px,#f8f9fb}
+#st{position:absolute;left:0;top:0;width:560px;height:360px;transform-origin:0 0;font-size:12px;line-height:1.4}
+.ctl{display:flex;align-items:center;gap:6px;margin-top:12px}
+.ctl button{padding:5px 12px;font-size:13.5px}
+.ctl span{flex:1}
+.help{grid-column:1/-1;font-size:13.5px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px;margin-top:-10px}
+.help summary{cursor:pointer;width:fit-content}
+.help ul{margin:8px 0 0;padding-left:20px}
+.help b{color:var(--text)}
+
+/* 시연 무대 */
+.phone{position:absolute;left:44px;top:18px;width:172px;height:324px;border:5px solid #1d2433;border-radius:24px;background:#fff;overflow:hidden;box-shadow:0 14px 28px -10px rgba(16,24,40,.35)}
+.scr{position:absolute;inset:0;padding:30px 10px 0;background:#f4f5f8;opacity:0;transform:translateX(24px);transition:opacity .28s,transform .28s}
+.scr.on{opacity:1;transform:none}
+.scr h4{margin:0 4px 10px;font-size:15px}
+.r{display:flex;align-items:center;min-height:34px;padding:0 10px;margin-bottom:5px;border-radius:9px;background:#fff;font-size:11.5px;transition:background .2s,box-shadow .2s}
+.r span{flex:1}
+.r.dim{color:#98a2b3}
+.r.hit{background:var(--accent-w);box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:600}
+.sw{width:26px;height:15px;border-radius:9px;background:#cbd1db;position:relative;transition:background .25s}
+.sw:after{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:transform .25s}
+.sw.on{background:var(--ok-b)}.sw.on:after{transform:translateX(11px)}
+.toast{position:absolute;left:12px;right:12px;bottom:22px;padding:8px;border-radius:14px;background:#1d2433;color:#fff;text-align:center;font-size:11px;opacity:0;transition:opacity .25s}
+.toast.on{opacity:1}
+.cnt{position:absolute;left:194px;top:96px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;font-weight:700;opacity:0;transition:opacity .2s}
+.cnt.on{opacity:1}
+.home{background:linear-gradient(160deg,#dfe5ff,#f6f0ff);text-align:center;padding-top:64px}
+.home strong{display:block;font-size:30px;line-height:1.2;letter-spacing:-1px}
+.pill{display:inline-block;margin-top:14px;padding:5px 11px;border-radius:12px;background:#fff;font-size:11px;opacity:0;transition:opacity .3s}
+.pill.on{opacity:1}
+.dlg{position:absolute;left:8px;right:8px;bottom:12px;padding:14px 12px 8px;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(16,24,40,.25);opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s}
+.dlg.on{opacity:1;transform:none}
+.dlg b{display:block;font-size:12px;margin-bottom:8px}
+.ck{display:flex;gap:6px;align-items:center;font-size:10.5px}
+.ck i{width:14px;height:14px;border:1.5px solid #98a2b3;border-radius:4px;display:grid;place-items:center;color:transparent;font-size:10px;font-weight:700;line-height:1;font-style:normal}
+.ck.on i{background:var(--accent);border-color:var(--accent);color:#fff}
+.bt{display:flex;justify-content:space-around;margin-top:10px;font-weight:600}
+.bt u{text-decoration:none;padding:6px 14px;border-radius:9px;transition:background .2s}
+.bt u.hit{background:var(--accent);color:#fff}
+.path{position:absolute;left:262px;top:50%;transform:translateY(-50%);width:266px;display:grid;gap:8px}
+.path p{padding:11px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:14px;font-weight:600;color:#98a2b3;transition:color .25s,border-color .25s,background .25s}
+.path p.on{color:var(--accent);border-color:#c7d0fd;background:var(--accent-ww)}
+.path .tip{font-weight:400;font-size:12.5px;color:var(--sub);background:none;border:0;padding:4px 2px 0}
+.pc{position:absolute;left:276px;top:76px;width:252px;height:172px;border:7px solid #1d2433;border-radius:12px 12px 4px 4px;background:#fff;overflow:hidden}
+.base{position:absolute;left:256px;top:248px;width:292px;height:11px;border-radius:2px 2px 10px 10px;background:#c3c9d4}
+.w{position:absolute;inset:0;padding:14px;background:var(--bg);opacity:0;transition:opacity .3s}
+.w.on{opacity:1}
+.w h4{margin:0 0 8px;font-size:13px}
+.w .r{border:1px solid var(--line)}
+.w .r em{font-style:normal;color:var(--muted)}
+.w .go{margin-top:12px;padding:9px;border-radius:8px;background:var(--accent);color:#fff;text-align:center;font-weight:600}
+.w .big{font-size:22px;font-weight:700;transition:color .2s}
+.w .mid{display:grid;place-content:center;height:100%;text-align:center;font-size:15px;font-weight:700}
+.cable{position:absolute;inset:0;pointer-events:none}
+.cable path{fill:none;stroke:#667085;stroke-width:5;stroke-linecap:round;stroke-dasharray:1.01;stroke-dashoffset:1.01;transition:stroke-dashoffset 1.1s cubic-bezier(.65,0,.35,1)}
+.cable.on path{stroke-dashoffset:0}
+.dot{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:rgba(62,91,245,.35);border:2px solid var(--accent);opacity:0;transition:transform .55s cubic-bezier(.65,0,.35,1),opacity .2s}
+.dot.on{opacity:1}
+.dot:after{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--accent);opacity:0}
+.dot.tap:after{animation:tap .32s ease-out}
+@keyframes tap{0%{opacity:.7;transform:scale(.4)}100%{opacity:0;transform:scale(1.9)}}
+.still *,.still *:after{transition:none!important;animation:none!important}
+
+/* 상태와 메뉴 */
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin-bottom:12px;box-shadow:var(--sh-sm)}
+.name{font-weight:700;font-size:17px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:0 0 16px}
+.item{display:flex;align-items:center;gap:12px;text-align:left;border-color:var(--line);border-radius:14px;padding:20px 24px;box-shadow:var(--sh-sm)}
+.item:hover{border-color:var(--accent)}
+.item>span:first-child{flex:1}.item .name,.item .sub{display:block}.item .sub{font-size:14px}
+.now{white-space:nowrap;font-weight:600}
+.title{font-size:24px;line-height:1.4;margin:16px 0 4px}
+.phone-name{margin-bottom:16px}
+.page{max-width:480px;margin:0 auto}.page .title{margin-bottom:14px}
+.state{font-size:26px;font-weight:700;line-height:1.4;margin-top:2px}
+.main{width:100%;margin-top:18px;padding:11px;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.main:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.done{margin:10px 0 12px;padding-left:20px}
+.back{border:0;background:none;padding:6px 8px;margin:8px 0 0 -8px;color:var(--sub)}
+@media(max-width:860px){#guide{grid-template-columns:minmax(0,1fr);gap:24px;padding:24px 20px}.show{justify-self:center}.help{margin-top:0}body{padding:0 14px 24px}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#3e5bf5"/><path d="M32 14v17M21 21a16 16 0 1 0 22 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+  <b>온다듬</b><small class="ver">v__VERSION__</small><span class="sp"></span>
+  <button id="toggle" hidden>사용법</button>
+  <button id="quit">끝내기</button>
+</header>
+<main>
+  <section id="guide" aria-label="사용법" hidden>
+    <div>
+      <h1>처음 한 번만 연결하면<br><em>폰 다듬기</em> 준비 끝</h1>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div class="show">
+      <div id="stage" aria-hidden="true"><div id="st"></div></div>
+      <div class="ctl"><button id="prev">이전</button><button id="play">재생</button><button id="next">다음</button><span></span><button id="astext">글로 보기</button></div>
+    </div>
+    <details class="help" id="help">
+      <summary>그림이 움직이지 않나요?</summary>
+      <ul>
+        <li>그림 아래 <b>재생</b>을 누르면 바로 움직입니다. <b>이전</b>과 <b>다음</b>으로 한 단계씩 넘겨 볼 수도 있습니다.</li>
+        <li>항상 움직이게 하려면 컴퓨터의 애니메이션을 켜세요.<br>
+          <b>윈도우</b> 설정 → 접근성 → 시각 효과 → 애니메이션 효과 켜기<br>
+          <b>맥</b> 시스템 설정 → 손쉬운 사용 → 동작 → 동작 줄이기 끄기</li>
+      </ul>
+    </details>
+    <button id="aspic" hidden style="justify-self:start">그림으로 보기</button>
+  </section>
+  <div id="view" aria-live="polite"></div>
+</main>
+<script>
+const T="__TOKEN__",$=i=>document.getElementById(i),view=$("view"),quit=$("quit"),toggle=$("toggle");
+
+/* ── 사용법 시연 ──
+   각 단계는 [기다릴 시간(ms), 할 일] 목록이다. 재생하면 차례로 실행하고, 멈춘 상태에서는 한꺼번에 실행해 마지막 장면만 보여 준다. */
+const Guide=(()=>{
+  const st=$("st"),stage=$("stage"),play=$("play"),guide=$("guide");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+  let cur=0,playing=!reduce.matches,timers=[],visible=false;
+  const q=s=>st.querySelector(s);
+  const on=(...s)=>()=>s.forEach(x=>q(x).classList.add("on"));
+  const only=s=>()=>{st.querySelectorAll(".scr").forEach(e=>e.classList.remove("on"));q(s).classList.add("on")};
+  const move=(x,y)=>()=>{const d=q(".dot");d.style.transform=`translate(${x}px,${y}px)`;d.classList.add("on")};
+  const tap=s=>()=>{const d=q(".dot");d.classList.remove("tap");void d.offsetWidth;d.classList.add("tap");if(s)q(s).classList.add("hit")};
+  const row=(id,t,x="")=>`<div class="r ${id?"":"dim"}" ${id?`id="${id}"`:""}><span>${t}</span>${x}</div>`;
+  const phone=h=>`<div class="phone">${h}</div>`,pc=h=>`<div class="pc">${h}</div><div class="base"></div>`;
+  const cable=c=>`<svg class="cable ${c}" viewBox="0 0 560 360"><path pathLength="1" d="M402 259 C402 356 300 350 240 352 S130 356 130 340"/></svg>`;
+  const home=x=>`<div class="scr home on"><strong>12:30</strong>${x}</div>`;
+  const dot='<div class="dot"></div>';
+  const path=(a,tip="")=>`<div class="path">${a.map((t,i)=>`<p id="p${i}">${t}</p>`).join("")}${tip&&`<p class="tip">${tip}</p>`}</div>`;
+  const STEPS=[
+    {t:"보안 위험 자동 차단 끄기",d:"폰에서 설정 → 보안 및 개인정보 보호 → 보안 위험 자동 차단으로 들어가 끕니다. 켜져 있으면 연결이 막힙니다. 다 쓴 뒤 다시 켤 수 있습니다.",
+     h:()=>phone(`<div class="scr on" id="a"><h4>설정</h4>${row("","잠금화면")}${row("a1","보안 및 개인정보 보호")}${row("","위치")}${row("","일반")}</div>
+       <div class="scr" id="b"><h4>보안 및 개인정보 보호</h4>${row("","화면 잠금")}${row("","계정 보안")}${row("b1","보안 위험 자동 차단")}</div>
+       <div class="scr" id="c"><h4>보안 위험 자동 차단</h4>${row("c1","사용 중",'<div class="sw on"></div>')}</div>`)
+       +path(["설정","보안 및 개인정보 보호","보안 위험 자동 차단 끄기"])+dot,
+     s:[[300,on("#p0")],[500,move(130,137)],[650,tap("#a1")],[350,()=>{only("#b")();on("#p1")()}],[600,move(130,176)],[650,tap("#b1")],[350,only("#c")],
+        [700,move(178,98)],[700,tap("#c1")],[150,()=>{q(".sw").classList.remove("on");q("#c1 span").textContent="사용 안 함";on("#p2")()}],[2200,()=>{}]]},
+    {t:"빌드번호 7번 누르기",d:"폰에서 설정 → 휴대전화 정보 → 소프트웨어 정보로 들어가 빌드번호를 빠르게 7번 누릅니다. 비밀번호를 물으면 입력하세요.",
+     h:()=>phone(`<div class="scr on" id="a"><h4>설정</h4>${row("","연결")}${row("","디스플레이")}${row("","일반")}${row("a1","휴대전화 정보")}</div>
+       <div class="scr" id="b"><h4>휴대전화 정보</h4>${row("","상태 정보")}${row("b1","소프트웨어 정보")}${row("","배터리 정보")}</div>
+       <div class="scr" id="c"><h4>소프트웨어 정보</h4>${row("","안드로이드 버전")}${row("c1","빌드번호")}${row("","보안 소프트웨어")}</div>
+       <div class="toast">개발자 모드를 켰습니다</div>`)+path(["설정","휴대전화 정보","소프트웨어 정보","빌드번호 7번"])+'<div class="cnt">1</div>'+dot,
+     s:[[300,on("#p0")],[500,move(130,215)],[650,tap("#a1")],[350,()=>{only("#b")();on("#p1")()}],[600,move(130,137)],[650,tap("#b1")],[350,()=>{only("#c")();on("#p2")()}],
+        [600,on("#p3",".cnt")],...Array.from({length:7},(_,i)=>[260,()=>{tap("#c1")();q(".cnt").textContent=i+1}]),[350,on(".toast")],[2000,()=>{}]]},
+    {t:"USB 디버깅 켜기",d:"설정 맨 아래에 새로 생긴 개발자 옵션으로 들어가 USB 디버깅을 켭니다. 켜지지 않으면 1번의 보안 위험 자동 차단이 꺼져 있는지 확인하세요.",
+     h:()=>phone(`<div class="scr on" id="a"><h4>설정</h4>${row("","일반")}${row("","접근성")}${row("","휴대전화 정보")}${row("a1","개발자 옵션")}</div>
+       <div class="scr" id="b"><h4>개발자 옵션</h4>${row("","화면 켜짐 유지")}${row("b1","USB 디버깅",'<div class="sw"></div>')}${row("","무선 디버깅")}</div>`)
+       +path(["설정","개발자 옵션","USB 디버깅 켜기"])+dot,
+     s:[[300,on("#p0")],[600,move(130,215)],[650,tap("#a1")],[350,()=>{only("#b")();on("#p1")()}],[700,move(178,137)],[700,tap("#b1")],[150,on(".sw","#p2")],[2200,()=>{}]]},
+    {t:"케이블로 연결하기",d:"폰과 컴퓨터를 USB 케이블로 연결합니다. 충전만 되는 케이블은 안 되니, 찾지 못하면 다른 케이블로 바꿔 보세요.",
+     h:()=>cable("")+phone(home('<span class="pill">USB 연결됨</span>'))+pc('<div class="w on"><div class="mid">폰을 찾는 중</div></div>'),
+     s:[[600,on(".cable")],[1200,on(".pill")],[2300,()=>{}]]},
+    {t:"폰에서 허용 누르기",d:"폰에 뜬 창에서 ‘이 컴퓨터에서 항상 허용’을 체크하고 허용을 누릅니다. 다음부터는 묻지 않습니다.",
+     h:()=>cable("on")+phone(home("")+`<div class="dlg"><b>USB 디버깅을 허용할까요?</b><div class="ck"><i>✓</i>이 컴퓨터에서 항상 허용</div><div class="bt"><u>취소</u><u id="ok">허용</u></div></div>`)
+       +pc('<div class="w on"><div class="mid">폰의 허용을 기다리는 중</div></div><div class="w" id="done"><div class="mid">연결됐습니다</div></div>')+dot,
+     s:[[500,on(".dlg")],[700,move(76,276)],[700,tap()],[80,on(".ck")],[600,move(168,306)],[700,tap("#ok")],[450,()=>{on("#done")();q(".dot").classList.remove("on")}],[2100,()=>{}]]},
+    {t:"메뉴에서 골라 바꾸기",d:"연결되면 메뉴가 나타납니다. 원하는 기능을 눌러 바꿉니다. 다 쓴 뒤 ‘안전하게 마무리’를 누르면 폰의 보안 설정을 다시 켜 줍니다.",
+     h:()=>cable("on")+phone(home('<span class="pill on">USB 연결됨</span>'))
+       +pc(`<div class="w on"><h4>온다듬</h4>${row("m1","카메라 촬영음","<em>켜짐</em>")}${row("m2","화면 전환 속도","<em>기본</em>")}</div>
+       <div class="w" id="det"><h4>화면 전환 속도</h4><div class="big">기본</div><div class="go">빠르게 하기</div></div>`)+dot,
+     s:[[700,move(400,180)],[750,tap("#m2")],[400,on("#det")],[600,move(402,184)],[750,tap()],[250,()=>{const b=q(".big");b.textContent="빠름";b.style.color="var(--ok)";q(".go").textContent="되돌리기";q(".dot").classList.remove("on")}],[2300,()=>{}]]}];
+  $("steps").innerHTML=STEPS.map((s,i)=>`<li><button><i>${i+1}</i><b>${s.t}</b><small>${s.d}</small></button></li>`).join("");
+  const chips=[...document.querySelectorAll("#steps button")];
+  const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+  function show(i){
+    clear();cur=(i+STEPS.length)%STEPS.length;
+    chips.forEach((c,j)=>j===cur?c.setAttribute("aria-current","step"):c.removeAttribute("aria-current"));
+    play.textContent=playing?"멈춤":"재생";
+    const s=STEPS[cur];st.innerHTML=s.h();st.classList.toggle("still",!playing);
+    if(!playing){s.s.forEach(x=>x[1]());return}
+    if(!visible||document.hidden)return;
+    let at=0;for(const [ms,fn] of s.s)timers.push(setTimeout(fn,at+=ms));
+    timers.push(setTimeout(()=>show(cur+1),at));
+  }
+  const fit=()=>{const k=Math.min(1,stage.clientWidth/560)||1;st.style.transform=`scale(${k})`;stage.style.height=360*k+"px"};
+  new ResizeObserver(fit).observe(stage);
+  chips.forEach((c,i)=>c.onclick=()=>show(i));
+  $("prev").onclick=()=>{playing=false;show(cur-1)};
+  $("next").onclick=()=>{playing=false;show(cur+1)};
+  play.onclick=()=>{playing=!playing;show(cur)};
+  const text=v=>{guide.classList.toggle("text",v);$("aspic").hidden=!v;$("help").hidden=v;if(v)clear();else{fit();show(cur)}};
+  $("astext").onclick=()=>text(true);$("aspic").onclick=()=>text(false);
+  reduce.addEventListener("change",()=>{playing=!reduce.matches;$("help").open=reduce.matches;show(cur)});
+  $("help").open=reduce.matches;
+  document.addEventListener("visibilitychange",()=>{if(visible&&!guide.classList.contains("text"))show(cur)});
+  return{set(v){if(v===visible)return;visible=v;guide.hidden=!v;if(v){fit();show(cur)}else clear()},go(i){if(cur!==i)show(i)}};
+})();
+
+/* ── 상태와 메뉴 ── */
+let last="",data=null,done=false,fromMenu=false,open=false,asked=false;
+const F={
+ shutter:{name:"카메라 촬영음",desc:"사진 찍을 때 나는 찰칵 소리",on:"꺼짐",off:"켜짐",onBtn:"되돌리기",offBtn:"촬영음 끄기",
+  onMsg:"폰을 진동이나 무음으로 두면 찰칵 소리가 나지 않습니다",offMsg:"사진을 찍을 때 항상 찰칵 소리가 납니다",no:"갤럭시에서만 쓸 수 있습니다"},
+ anim:{name:"화면 전환 속도",desc:"앱을 열고 닫을 때의 움직임",on:"빠름",off:"기본",onBtn:"되돌리기",offBtn:"빠르게 하기",
+  onMsg:"앱을 열고 닫는 움직임이 짧아졌습니다",offMsg:"빠르게 하면 앱을 열고 닫는 움직임이 절반으로 짧아집니다",no:"이 폰에서는 쓸 수 없습니다"},
+ finish:{name:"안전하게 마무리",desc:"다 쓴 뒤 폰의 보안 설정을 다시 켜기"}};
+const post=(p,b)=>fetch(p,{method:"POST",headers:{"X-Token":T},body:JSON.stringify(b||{})});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const card=(n,m,c)=>{const d=el("div","card");d.append(el("div","name",n),el("p","sub "+(c||""),m));return d};
+const wait={unauthorized:"폰 화면에 뜬 ‘USB 디버깅 허용’을 눌러 주세요",authorizing:"폰의 허용을 기다리는 중",connecting:"연결하는 중",offline:"응답이 없습니다. 케이블을 다시 꽂아 주세요"};
+const page=()=>{const k=location.hash.slice(1);return Object.hasOwn(F,k)?k:""};
+const back=()=>{if(fromMenu)history.back();else{history.replaceState(null,"",location.pathname+location.search);draw()}};
+function draw(){if(done||!data)return;const s=data,k=page();view.textContent="";if(!k)fromMenu=false;
+ document.title=k?F[k].name+" - 온다듬":"온다듬";
+ const ready=s.devices.filter(p=>p.state==="device"&&p.features);
+ // 폰이 없으면 사용법을 앞에 보여 주고, 연결되면 접어 두고 메뉴를 보여 준다.
+ const guide=!k&&(!ready.length||open);
+ toggle.hidden=!!k||!ready.length;Guide.set(guide);toggle.textContent=guide?"사용법 닫기":"사용법";
+ const box=k?el("div","page"):view;if(k){const b=el("button","back","← 메뉴");b.onclick=back;box.append(b,el("h1","title",F[k].name));view.append(box)}
+ if(s.error){box.append(card("문제가 생겼습니다",s.error,"bad"));return}
+ if(s.phase){box.append(card(s.phase,"잠시만 기다려 주세요"));return}
+ if(k==="finish"&&s.finished&&!ready.length){const d=el("div","card");d.append(el("div","sub",s.finished.model),el("p","state ok","마무리했습니다"));
+  const u=el("ul","done");for(const x of s.finished.steps)u.append(el("li",x.ok?"":"bad",x.text));
+  d.append(u,el("p","sub","이제 케이블을 뽑아도 됩니다. 폰에서 보안 위험 자동 차단이 켜졌는지 한 번 확인해 주세요."));box.append(d);return}
+ if(!s.devices.length){box.append(card("폰을 찾는 중",k?"폰을 USB로 연결해 주세요":"위 순서대로 연결하면 메뉴가 자동으로 나타납니다"));return}
+ const need=s.devices.some(p=>p.state==="unauthorized");if(need&&!asked)Guide.go(4);asked=need;
+ for(const p of s.devices)if(p.state!=="device")box.append(card(p.model,wait[p.state]||"사용할 수 없는 상태입니다 ("+p.state+")"));
+ else if(!p.features)box.append(card(p.model,"폰 상태를 읽는 중"));
+ if(!ready.length)return;
+ if(!k){view.append(el("h1","title","무엇을 바꿀까요?"),el("p","sub phone-name",ready.map(p=>p.model).join(", ")+" 연결됨"));const m=el("div","menu");view.append(m);
+  for(const id in F){const f=F[id],b=el("button","item"),t=el("span");t.append(el("span","name",f.name),el("span","sub",f.desc));
+   const v=ready.length===1?ready[0].features[id].on:undefined;
+   b.append(t,el("span","now "+(v?"ok":"sub"),id==="finish"||v===undefined?"":v===null?"지원 안 함":v?f.on:f.off),el("span","sub","›"));
+   b.onclick=()=>{fromMenu=true;location.hash=id};m.append(b)}return}
+ for(const p of ready){const f=F[k],x=p.features[k],d=el("div","card");d.append(el("div","sub",p.model));box.append(d);
+  if(k==="finish"){const u=el("ul","done");for(const t of ["개발자 옵션 끄기","보안 위험 자동 차단 켜기 (갤럭시)","USB 디버깅 끄기"])u.append(el("li","",t));
+   d.append(el("p","name","아래 세 가지를 한 번에 합니다"),u,el("p","sub","바꿔 둔 촬영음과 화면 전환 속도는 그대로 둡니다. 끝나면 연결이 끊기고, 다시 쓰려면 사용법 1번부터 해야 합니다."));
+   if(x.error)d.append(el("p","sub bad",x.error));
+   const b=el("button","main",x.busy?"마무리하는 중":x.error?"다시 시도":"마무리하기");b.disabled=x.busy;
+   b.onclick=async()=>{b.disabled=true;b.textContent="마무리하는 중";try{await post("/finish",{serial:p.serial})}catch(e){}last="";tick()};d.append(b);continue}
+  if(x.on===null){d.append(el("p","sub",f.no));continue}
+  d.append(el("p","state "+(x.on?"ok":""),x.on?f.on:f.off),el("p","sub",x.on?f.onMsg:f.offMsg));
+  if(x.error)d.append(el("p","sub bad",x.error));
+  const b=el("button","main",x.busy?"설정하는 중":x.error?"다시 시도":x.on?f.onBtn:f.offBtn);b.disabled=x.busy;
+  b.onclick=async()=>{b.disabled=true;b.textContent="설정하는 중";try{await post("/set",{serial:p.serial,feature:k,on:!x.on})}catch(e){}last="";tick()};d.append(b)}}
+async function tick(){if(done)return;try{const r=await fetch("/state",{headers:{"X-Token":T}});const t=await r.text();if(!done&&t!==last){last=t;data=JSON.parse(t);draw()}}catch(e){finish("프로그램이 종료되었습니다")}}
+function finish(m){done=true;Guide.set(false);view.textContent="";view.append(card(m,"이 창을 닫아도 됩니다"));quit.hidden=toggle.hidden=true}
+toggle.onclick=()=>{open=!open;draw()};
+quit.onclick=()=>{post("/quit").catch(()=>{});finish("끝냈습니다")};
+addEventListener("hashchange",()=>{draw();scrollTo(0,0)});
+addEventListener("pagehide",()=>{if(!done)navigator.sendBeacon("/bye?t="+T)});
+addEventListener("pageshow",tick);setInterval(tick,1000);tick();
+</script>
+</body>
+</html>
